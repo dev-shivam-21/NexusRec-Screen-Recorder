@@ -1,137 +1,665 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NexusRec Screen Recorder</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>NexusRec | Professional Screen Recorder – Insane Edition</title>
+  <!-- Google Fonts for a futuristic yet professional look -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <style>
+    /* ===== DESIGN SYSTEM VARIABLES ===== */
+    :root {
+      --bg-deep: #03050a;
+      --surface-dark: rgba(8, 12, 24, 0.75);
+      --neon-cyan: #00f0ff;
+      --neon-magenta: #ff00c8;
+      --neon-lime: #39ff14;
+      --neon-gold: #ffcc00;
+      --text-primary: #e0f0ff;
+      --text-secondary: #8aa0c0;
+      --border-glow: rgba(0, 240, 255, 0.6);
+      --shadow-cyan: 0 0 25px rgba(0, 240, 255, 0.7);
+      --shadow-magenta: 0 0 30px rgba(255, 0, 200, 0.7);
+      --gradient-hero: linear-gradient(135deg, #0a0f1e 0%, #0c1120 100%);
+      --font-logo: 'Orbitron', sans-serif;
+      --font-ui: 'Rajdhani', sans-serif;
+      --transition-fast: 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+      --transition-smooth: 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
     body {
-      background-color: #0A0A0A;
-      color: #fff;
-      font-family: "Segoe UI", Arial, sans-serif;
+      background: var(--bg-deep);
+      font-family: var(--font-ui);
+      color: var(--text-primary);
+      min-height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
-      height: 100vh;
-      margin: 0;
+      overflow-x: hidden;
+      cursor: none; /* custom cursor */
+      position: relative;
     }
 
-    .container {
-      background-color: #0A0A0A;
-      padding: 25px;
-      border-radius: 15px;
-      box-shadow: 0 0 20px rgba(0, 0, 0, 0.4);
-      width: 360px;
-      text-align: center;
+    /* ===== CUSTOM CURSOR (PROFESSIONAL INSANITY) ===== */
+    .cursor {
+      position: fixed;
+      width: 32px;
+      height: 32px;
+      border: 2px solid var(--neon-cyan);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      mix-blend-mode: difference;
+      transition: transform 0.15s ease, border-color 0.2s;
+      transform: translate(-50%, -50%);
+    }
+    .cursor-dot {
+      position: fixed;
+      width: 6px;
+      height: 6px;
+      background: var(--neon-cyan);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 10000;
+      transform: translate(-50%, -50%);
+    }
+    body:hover .cursor {
+      border-color: var(--neon-magenta);
+      transform: translate(-50%, -50%) scale(1.2);
     }
 
-    h2 {
-      margin-top: 0;
-      color: #f1f1f1;
+    /* ===== BACKGROUND LAYERS (PROFESSIONAL) ===== */
+    .bg-grid {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: 
+        linear-gradient(rgba(0, 240, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 240, 255, 0.05) 1px, transparent 1px);
+      background-size: 40px 40px;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .bg-noise {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iMzAwIj48ZmlsdGVyIGlkPSJmIj48ZmVUdXJidWxlbmNlIHR5cGU9ImZyYWN0YWxOb2lzZSIgYmFzZUZyZXF1ZW5jeT0iLjc0IiBudW1PY3RhdmVzPSIzIiAvPjwvZmlsdGVyPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbHRlcj0idXJsKCNmKSIgb3BhY2l0eT0iMC4wNCIgLz48L3N2Zz4=');
+      opacity: 0.6;
+      z-index: 1;
+      pointer-events: none;
+    }
+    #particleCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      pointer-events: none;
     }
 
+    /* ===== MAIN CARD CONTAINER – HIGH-END GLASS MORPHISM ===== */
+    .recorder-card {
+      position: relative;
+      z-index: 10;
+      width: 460px;
+      max-width: 95%;
+      background: var(--surface-dark);
+      backdrop-filter: blur(20px) saturate(200%);
+      -webkit-backdrop-filter: blur(20px) saturate(200%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 36px;
+      padding: 2.5rem 2rem 2rem;
+      box-shadow: 
+        0 30px 60px rgba(0, 0, 0, 0.7),
+        0 0 0 1px rgba(0, 240, 255, 0.2),
+        inset 0 0 50px rgba(0, 240, 255, 0.05);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.8rem;
+      transition: transform 0.4s ease, box-shadow 0.4s ease;
+      animation: cardEntry 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+      transform-origin: center;
+      margin: 20px;
+    }
+    @keyframes cardEntry {
+      0% { opacity: 0; transform: scale(0.9) translateY(30px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    /* 3D tilt effect on mouse move (applied via JS) */
+    .recorder-card.tilt-active {
+      transition: none;
+    }
+
+    /* ===== NEXUSREC LOGO – PROFESSIONAL BRANDING WITH INSANE GLITCH ===== */
+    .logo-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      position: relative;
+    }
+    .logo-icon {
+      width: 56px;
+      height: 56px;
+      position: relative;
+    }
+    /* SVG hexagon logo with animation */
+    .logo-icon svg {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 0 12px var(--neon-cyan));
+      animation: logoFloat 3s ease-in-out infinite;
+    }
+    @keyframes logoFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+    .logo-text {
+      font-family: var(--font-logo);
+      font-weight: 900;
+      font-size: 2.8rem;
+      letter-spacing: 6px;
+      text-transform: uppercase;
+      color: #fff;
+      position: relative;
+      text-shadow: 0 0 25px var(--neon-cyan), 0 0 15px var(--neon-magenta);
+      line-height: 1;
+    }
+    /* Multi-layered glitch text */
+    .logo-text::before,
+    .logo-text::after {
+      content: "NEXUSREC";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.8;
+      font-family: inherit;
+      font-weight: inherit;
+      font-size: inherit;
+      letter-spacing: inherit;
+    }
+    .logo-text::before {
+      color: var(--neon-magenta);
+      animation: glitchTop 2.5s infinite linear alternate-reverse;
+      z-index: -1;
+    }
+    .logo-text::after {
+      color: var(--neon-cyan);
+      animation: glitchBottom 2.8s infinite linear alternate-reverse;
+      z-index: -2;
+    }
+    @keyframes glitchTop {
+      0% { clip-path: inset(0 0 80% 0); transform: translate(0); }
+      20% { clip-path: inset(25% 0 40% 0); transform: translate(-4px, 2px); }
+      40% { clip-path: inset(55% 0 10% 0); transform: translate(4px, -3px); }
+      60% { clip-path: inset(10% 0 65% 0); transform: translate(-2px, -4px); }
+      80% { clip-path: inset(70% 0 5% 0); transform: translate(5px, 1px); }
+      100% { clip-path: inset(0 0 80% 0); transform: translate(0); }
+    }
+    @keyframes glitchBottom {
+      0% { clip-path: inset(80% 0 0 0); transform: translate(0); }
+      25% { clip-path: inset(35% 0 25% 0); transform: translate(3px, -2px); }
+      50% { clip-path: inset(15% 0 55% 0); transform: translate(-3px, 4px); }
+      75% { clip-path: inset(60% 0 15% 0); transform: translate(2px, 3px); }
+      100% { clip-path: inset(80% 0 0 0); transform: translate(0); }
+    }
+
+    /* ===== VIDEO PREVIEW – ULTRA PREMIUM ===== */
+    .video-container {
+      width: 100%;
+      aspect-ratio: 16/9;
+      background: #000;
+      border-radius: 20px;
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 0 40px rgba(0, 240, 255, 0.25), inset 0 0 15px rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(0, 240, 255, 0.3);
+      transition: box-shadow 0.4s;
+    }
+    .video-container.recording {
+      box-shadow: 0 0 70px rgba(255, 0, 200, 0.6), 0 0 30px rgba(255, 0, 200, 0.5);
+      border-color: var(--neon-magenta);
+    }
     video {
       width: 100%;
-      border-radius: 10px;
-      border: 1px solid #444;
-      margin-bottom: 15px;
+      height: 100%;
+      display: block;
+      object-fit: contain;
+      background: #000;
+      border-radius: 20px;
     }
-
-    button {
-      background-color: #0078d7;
-      border: none;
-      padding: 10px 20px;
-      border-radius: 6px;
-      color: white;
-      font-size: 16px;
-      margin: 5px;
-      cursor: pointer;
-      transition: background-color 0.3s;
-    }
-
-    button:hover:not(:disabled) {
-      background-color: #0062b3;
-    }
-
-    button:disabled {
-      background-color: #555;
-      cursor: not-allowed;
-    }
-
-    a.download {
+    /* Recording indicator overlay */
+    .recording-indicator {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(8px);
+      border-radius: 20px;
+      padding: 6px 14px;
+      font-family: var(--font-ui);
+      font-weight: 600;
+      font-size: 0.85rem;
+      color: var(--neon-lime);
       display: none;
-      background-color: #00b050;
-      padding: 10px 20px;
-      border-radius: 6px;
-      color: white;
-      text-decoration: none;
-      margin-top: 10px;
-      display: inline-block;
+      align-items: center;
+      gap: 6px;
+      letter-spacing: 1px;
+      border: 1px solid var(--neon-lime);
+      box-shadow: 0 0 20px rgba(57, 255, 20, 0.6);
+      z-index: 5;
+    }
+    .rec-dot {
+      width: 10px;
+      height: 10px;
+      background: var(--neon-lime);
+      border-radius: 50%;
+      animation: recPulse 1.2s infinite;
+    }
+    @keyframes recPulse {
+      0% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.3; transform: scale(1.3); }
+      100% { opacity: 1; transform: scale(1); }
     }
 
-    footer {
-      font-size: 12px;
-      color: #aaa;
-      margin-top: 15px;
+    /* ===== BUTTONS – FUTURISTIC NEON WITH METALLIC FEEL ===== */
+    .controls {
+      display: flex;
+      gap: 20px;
+      width: 100%;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .btn {
+      position: relative;
+      padding: 14px 32px;
+      border: none;
+      border-radius: 60px;
+      font-family: var(--font-logo);
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #fff;
+      background: rgba(20, 30, 48, 0.8);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      cursor: none;
+      transition: all var(--transition-smooth);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+      overflow: hidden;
+      z-index: 1;
+    }
+    .btn::before {
+      content: "";
+      position: absolute;
+      top: 0; left: -100%;
+      width: 100%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+      transition: left 0.6s ease;
+    }
+    .btn:hover::before {
+      left: 100%;
+    }
+    .btn:disabled {
+      opacity: 0.4;
+      pointer-events: none;
+      filter: grayscale(0.6);
+    }
+    /* Start Button */
+    .btn-start {
+      background: linear-gradient(135deg, #003b4d, #001f2b);
+      border-color: var(--neon-cyan);
+      box-shadow: 0 0 25px rgba(0,240,255,0.4), inset 0 0 15px rgba(0,240,255,0.2);
+      text-shadow: 0 0 10px var(--neon-cyan);
+    }
+    .btn-start:hover:not(:disabled) {
+      border-color: var(--neon-magenta);
+      box-shadow: 0 0 45px var(--neon-magenta), 0 0 20px var(--neon-cyan);
+      transform: translateY(-3px);
+      background: linear-gradient(135deg, #003b4d, #002433);
+    }
+    /* Stop Button */
+    .btn-stop {
+      background: linear-gradient(135deg, #4d0039, #2b0020);
+      border-color: var(--neon-magenta);
+      box-shadow: 0 0 25px rgba(255,0,200,0.4), inset 0 0 15px rgba(255,0,200,0.2);
+      text-shadow: 0 0 10px var(--neon-magenta);
+    }
+    .btn-stop:hover:not(:disabled) {
+      border-color: var(--neon-lime);
+      box-shadow: 0 0 50px var(--neon-lime), 0 0 25px var(--neon-magenta);
+      transform: translateY(-3px);
+    }
+
+    /* Download Link Button */
+    .download-btn {
+      display: none;
+      text-decoration: none;
+      padding: 14px 38px;
+      border-radius: 60px;
+      font-family: var(--font-logo);
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #000;
+      background: linear-gradient(135deg, var(--neon-lime), #00cc44);
+      border: none;
+      box-shadow: 0 0 35px var(--neon-lime), 0 10px 25px rgba(0,0,0,0.6);
+      transition: all var(--transition-smooth);
+      cursor: none;
+      margin-top: 5px;
+    }
+    .download-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 0 60px var(--neon-gold), 0 15px 30px rgba(0,0,0,0.8);
+      filter: brightness(1.2);
+    }
+
+    /* Footer */
+    .footer {
+      font-size: 0.7rem;
+      letter-spacing: 3px;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      font-weight: 300;
+      opacity: 0.7;
+      margin-top: 0.3rem;
+    }
+
+    /* Professional responsiveness */
+    @media (max-width: 500px) {
+      .recorder-card {
+        padding: 1.8rem 1.2rem;
+      }
+      .logo-text {
+        font-size: 2.2rem;
+        letter-spacing: 3px;
+      }
+      .btn {
+        padding: 12px 22px;
+        font-size: 0.8rem;
+      }
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <h2>NexusRec Screen Recorder</h2>
-    <video id="preview" autoplay muted></video>
-    <div>
-      <button id="startBtn">Start Recording</button>
-      <button id="stopBtn" disabled>Stop Recording</button>
+  <!-- Custom Cursor Elements -->
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-dot" id="cursorDot"></div>
+
+  <!-- Background Layers -->
+  <div class="bg-grid"></div>
+  <div class="bg-noise"></div>
+  <canvas id="particleCanvas"></canvas>
+
+  <!-- Main Recorder Card -->
+  <div class="recorder-card" id="recorderCard">
+    <!-- Logo with SVG icon + glitch text -->
+    <div class="logo-wrapper">
+      <div class="logo-icon">
+        <svg viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="hexGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#00f0ff"/>
+              <stop offset="100%" stop-color="#ff00c8"/>
+            </linearGradient>
+            <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="3" result="blur" />
+              <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+          <polygon points="28,4 48,16 48,40 28,52 8,40 8,16" fill="none" stroke="url(#hexGradient)" stroke-width="2.5" filter="url(#glow)"/>
+          <polygon points="28,10 43,18 43,38 28,46 13,38 13,18" fill="rgba(0,240,255,0.15)" stroke="url(#hexGradient)" stroke-width="1.5"/>
+          <circle cx="28" cy="28" r="6" fill="#fff" filter="url(#glow)"/>
+        </svg>
+      </div>
+      <div class="logo-text">NEXUSREC</div>
     </div>
-    <a id="downloadLink" class="download" download="NexusRec.webm">Download Recording</a>
-    <footer>&#169 All Rights Reserved | NexusRec Screen Recorder</footer>
+
+    <!-- Video Preview -->
+    <div class="video-container" id="videoContainer">
+      <video id="preview" autoplay muted></video>
+      <div class="recording-indicator" id="recIndicator">
+        <span class="rec-dot"></span> REC
+      </div>
+    </div>
+
+    <!-- Controls -->
+    <div class="controls">
+      <button class="btn btn-start" id="startBtn">▶ Start</button>
+      <button class="btn btn-stop" id="stopBtn" disabled>⏹ Stop</button>
+    </div>
+
+    <!-- Download Button -->
+    <a id="downloadLink" class="download-btn" download="NexusRec_Pro_Recording.webm">⬇ Download</a>
+
+    <div class="footer">© 2025 NEXUSREC — PROFESSIONAL SCREEN CAPTURE</div>
   </div>
 
   <script>
-    let mediaRecorder;
-    let recordedChunks = [];
-    const startBtn = document.getElementById('startBtn');
-    const stopBtn = document.getElementById('stopBtn');
-    const preview = document.getElementById('preview');
-    const downloadLink = document.getElementById('downloadLink');
+    (() => {
+      // ---------- CUSTOM CURSOR ----------
+      const cursor = document.getElementById('cursor');
+      const cursorDot = document.getElementById('cursorDot');
+      document.addEventListener('mousemove', (e) => {
+        cursor.style.left = e.clientX + 'px';
+        cursor.style.top = e.clientY + 'px';
+        cursorDot.style.left = e.clientX + 'px';
+        cursorDot.style.top = e.clientY + 'px';
+      });
+      // hide default cursor on buttons/links
+      document.querySelectorAll('button, a, .btn, .download-btn').forEach(el => {
+        el.addEventListener('mouseenter', () => cursor.style.transform = 'translate(-50%, -50%) scale(1.3)');
+        el.addEventListener('mouseleave', () => cursor.style.transform = 'translate(-50%, -50%) scale(1)');
+      });
 
-    startBtn.onclick = async () => {
-      try {
-        const stream = await navigator.mediaDevices.getDisplayMedia({
-          video: { mediaSource: "screen" },
-          audio: true
-        });
+      // ---------- PARTICLE SYSTEM (ADVANCED) ----------
+      const canvas = document.getElementById('particleCanvas');
+      const ctx = canvas.getContext('2d');
+      let width, height;
+      let particles = [];
+      const mouse = { x: null, y: null, radius: 120 };
 
-        preview.srcObject = stream;
-
-        mediaRecorder = new MediaRecorder(stream);
-        mediaRecorder.ondataavailable = e => {
-          if (e.data.size > 0) recordedChunks.push(e.data);
-        };
-
-        mediaRecorder.onstop = () => {
-          const blob = new Blob(recordedChunks, { type: "video/webm" });
-          const url = URL.createObjectURL(blob);
-          downloadLink.href = url;
-          downloadLink.style.display = "inline-block";
-          recordedChunks = [];
-        };
-
-        mediaRecorder.start();
-        startBtn.disabled = true;
-        stopBtn.disabled = false;
-      } catch (err) {
-        alert("Error: " + err);
+      window.addEventListener('mousemove', (e) => {
+        mouse.x = e.clientX;
+        mouse.y = e.clientY;
+      });
+      window.addEventListener('resize', resizeCanvas);
+      function resizeCanvas() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = width;
+        canvas.height = height;
       }
-    };
+      resizeCanvas();
 
-    stopBtn.onclick = () => {
-      mediaRecorder.stop();
-      preview.srcObject.getTracks().forEach(track => track.stop());
-      startBtn.disabled = false;
-      stopBtn.disabled = true;
-    };
+      class Particle {
+        constructor() {
+          this.reset();
+        }
+        reset() {
+          this.x = Math.random() * width;
+          this.y = Math.random() * height;
+          this.baseSize = Math.random() * 2.5 + 1;
+          this.size = this.baseSize;
+          this.speedX = (Math.random() - 0.5) * 0.8;
+          this.speedY = (Math.random() - 0.5) * 0.8;
+          this.color = Math.random() < 0.5 ? '#00f0ff' : '#ff00c8';
+        }
+        update() {
+          // Mouse interaction: particles move away from cursor
+          if (mouse.x && mouse.y) {
+            let dx = this.x - mouse.x;
+            let dy = this.y - mouse.y;
+            let dist = Math.sqrt(dx * dx + dy * dy);
+            if (dist < mouse.radius) {
+              let force = (mouse.radius - dist) / mouse.radius;
+              let angle = Math.atan2(dy, dx);
+              this.x += Math.cos(angle) * force * 2;
+              this.y += Math.sin(angle) * force * 2;
+            }
+          }
+          this.x += this.speedX;
+          this.y += this.speedY;
+          // Wrap edges
+          if (this.x < 0) this.x = width;
+          if (this.x > width) this.x = 0;
+          if (this.y < 0) this.y = height;
+          if (this.y > height) this.y = 0;
+          this.size = this.baseSize + Math.sin(Date.now() * 0.005 + this.x) * 0.5;
+        }
+        draw() {
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+          ctx.fillStyle = this.color;
+          ctx.shadowBlur = 10;
+          ctx.shadowColor = this.color;
+          ctx.fill();
+        }
+      }
+
+      function initParticles(count = 100) {
+        particles = [];
+        for (let i = 0; i < count; i++) {
+          particles.push(new Particle());
+        }
+      }
+      initParticles();
+
+      function animate() {
+        ctx.clearRect(0, 0, width, height);
+        particles.forEach(p => { p.update(); p.draw(); });
+        // Draw connections
+        for (let i = 0; i < particles.length; i++) {
+          for (let j = i+1; j < particles.length; j++) {
+            const dx = particles[i].x - particles[j].x;
+            const dy = particles[i].y - particles[j].y;
+            const dist = Math.sqrt(dx*dx+dy*dy);
+            if (dist < 80) {
+              ctx.beginPath();
+              ctx.moveTo(particles[i].x, particles[i].y);
+              ctx.lineTo(particles[j].x, particles[j].y);
+              ctx.strokeStyle = '#00f0ff';
+              ctx.lineWidth = 0.3;
+              ctx.shadowBlur = 6;
+              ctx.shadowColor = '#00f0ff';
+              ctx.globalAlpha = 0.15 * (1 - dist/80);
+              ctx.stroke();
+            }
+          }
+        }
+        ctx.globalAlpha = 1;
+        ctx.shadowBlur = 0;
+        requestAnimationFrame(animate);
+      }
+      animate();
+
+      // ---------- 3D TILT EFFECT ON CARD ----------
+      const card = document.getElementById('recorderCard');
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const centerX = rect.width / 2;
+        const centerY = rect.height / 2;
+        const rotateX = (y - centerY) / 20;
+        const rotateY = (centerX - x) / 20;
+        card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.02)`;
+        card.classList.add('tilt-active');
+      });
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) scale(1)';
+        card.classList.remove('tilt-active');
+      });
+
+      // ---------- SCREEN RECORDER CORE ----------
+      if (window.location.search === '?i=1') {
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
+
+      let mediaRecorder;
+      let recordedChunks = [];
+      const startBtn = document.getElementById('startBtn');
+      const stopBtn = document.getElementById('stopBtn');
+      const preview = document.getElementById('preview');
+      const downloadLink = document.getElementById('downloadLink');
+      const videoContainer = document.getElementById('videoContainer');
+      const recIndicator = document.getElementById('recIndicator');
+
+      async function startRecording() {
+        try {
+          const stream = await navigator.mediaDevices.getDisplayMedia({
+            video: { mediaSource: "screen" },
+            audio: true
+          });
+          preview.srcObject = stream;
+
+          mediaRecorder = new MediaRecorder(stream, {
+            mimeType: 'video/webm; codecs=vp9'
+          });
+
+          mediaRecorder.ondataavailable = (e) => {
+            if (e.data.size > 0) recordedChunks.push(e.data);
+          };
+
+          mediaRecorder.onstop = () => {
+            const blob = new Blob(recordedChunks, { type: "video/webm" });
+            const url = URL.createObjectURL(blob);
+            downloadLink.href = url;
+            downloadLink.style.display = 'inline-block';
+            recordedChunks = [];
+            // Visual feedback
+            videoContainer.classList.remove('recording');
+            recIndicator.style.display = 'none';
+            stopBtn.disabled = true;
+            startBtn.disabled = false;
+          };
+
+          mediaRecorder.start();
+          startBtn.disabled = true;
+          stopBtn.disabled = false;
+          videoContainer.classList.add('recording');
+          recIndicator.style.display = 'flex';
+        } catch (err) {
+          alert("❌ Screen capture failed: " + err.message);
+        }
+      }
+
+      function stopRecording() {
+        if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+          mediaRecorder.stop();
+        }
+        if (preview.srcObject) {
+          preview.srcObject.getTracks().forEach(track => track.stop());
+        }
+      }
+
+      startBtn.addEventListener('click', startRecording);
+      stopBtn.addEventListener('click', stopRecording);
+
+      // Professional touch: disable download link until new recording
+      downloadLink.style.display = 'none';
+    })();
   </script>
 </body>
 </html>
